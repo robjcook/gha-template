@@ -46,7 +46,8 @@ Exercises:
    - Caveat: a path-filtered workflow that never runs reports *nothing*, not success. If `CI / test` becomes a required check, docs-only PRs wait forever on "Expected — Waiting for status". Fix with an in-job filter or an always-running gate job (Phase 3).
 - [x] 2. **Manual trigger** — `workflow_dispatch` with a typed `choice` input, run it from the Actions tab and from `gh workflow run` ([#5](https://github.com/robjcook/gha-template/pull/5))
    - Inputs aren't shown anywhere on the run page or in the REST API, so `run-name` puts them in the run title, e.g. **Manual · production · verbose** ([#6](https://github.com/robjcook/gha-template/pull/6)).
-- [ ] 3. **Step output → job output** — a `meta` job computes the version with `$GITHUB_OUTPUT`; a later job reads it via `needs.meta.outputs`
+- [x] 3. **Step output → job output** — a `meta` job computes the version with `$GITHUB_OUTPUT`; a later job reads it via `needs.meta.outputs` ([#7](https://github.com/robjcook/gha-template/pull/7))
+   - On a PR run `GITHUB_SHA` is GitHub's temporary merge commit (`53b9f9e`), not the branch head (`445c179`) — so build release tags from pushes to `main`, not PRs.
 - [ ] 4. **Conditional job** — a fake `deploy` job that runs only on a push to `main` or a manual run, skipped on PRs
 - [ ] 5. **Step summary** — write a Markdown table to `$GITHUB_STEP_SUMMARY` and find it on the run page
 - [ ] 6. **Variables** — compare `env:`, a repo configuration variable (`vars.*`) and a default variable (`$GITHUB_SHA`)

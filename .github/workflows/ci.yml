@@ -111,3 +111,16 @@ jobs:
           echo "short_sha: ${{ needs.meta.outputs.short_sha }}"
           echo "tag:       ${{ needs.meta.outputs.tag }}"
           echo "results:   test=${{ needs.test.result }} lint=${{ needs.lint.result }}"
+
+  # Phase 2, exercise 4: a conditional job. A job-level `if:` decides whether
+  # the job runs at all; when false it shows as "skipped" (grey) on the run.
+  # It also keeps the implicit success() check: if test or lint fail, this
+  # job is skipped regardless of the event. Nothing is actually deployed —
+  # real environments, approvals and cloud auth come in Phase 4.
+  deploy:
+    needs: [meta, test, lint]
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      # Pushes have no inputs, so fall back to staging with `||`.
+      - run: echo "Pretend-deploying ${{ needs.meta.outputs.tag }} to ${{ inputs.environment || 'staging' }} (trigger ${{ github.event_name }})"
