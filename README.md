@@ -44,7 +44,8 @@ Exercises:
 
 - [x] 1. **Path filters** — `paths-ignore: ['**.md']` on CI, then open a docs-only PR and confirm no run starts ([#3](https://github.com/robjcook/gha-template/pull/3), [#4](https://github.com/robjcook/gha-template/pull/4) got no checks at all)
    - Caveat: a path-filtered workflow that never runs reports *nothing*, not success. If `CI / test` becomes a required check, docs-only PRs wait forever on "Expected — Waiting for status". Fix with an in-job filter or an always-running gate job (Phase 3).
-- [ ] 2. **Manual trigger** — `workflow_dispatch` with a typed `choice` input, run it from the Actions tab and from `gh workflow run`
+- [x] 2. **Manual trigger** — `workflow_dispatch` with a typed `choice` input, run it from the Actions tab and from `gh workflow run` ([#5](https://github.com/robjcook/gha-template/pull/5))
+   - Inputs aren't shown anywhere on the run page or in the REST API, so `run-name` puts them in the run title, e.g. **Manual · production · verbose** ([#6](https://github.com/robjcook/gha-template/pull/6)).
 - [ ] 3. **Step output → job output** — a `meta` job computes the version with `$GITHUB_OUTPUT`; a later job reads it via `needs.meta.outputs`
 - [ ] 4. **Conditional job** — a fake `deploy` job that runs only on a push to `main` or a manual run, skipped on PRs
 - [ ] 5. **Step summary** — write a Markdown table to `$GITHUB_STEP_SUMMARY` and find it on the run page

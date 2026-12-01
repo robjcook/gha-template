@@ -31,6 +31,32 @@ on:
         default: false
 
 jobs:
+  # Phase 2, exercise 3: compute values once and hand them to later jobs.
+  # Jobs don't share a disk, so a value only crosses jobs if it's declared
+  # under `outputs:` here and read via `needs.meta.outputs.*` downstream.
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      short_sha: ${{ steps.info.outputs.short_sha }}
+      tag: ${{ steps.info.outputs.tag }}
+    steps:
+      # Only package.json is needed, so skip the rest of the repo.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+      # A step output: `name=value` lines appended to the $GITHUB_OUTPUT file.
+      - id: info
+        run: |
+          version=$(jq -r .version package.json)
+          short_sha=${GITHUB_SHA::7}
+          echo "version=$version"           >> "$GITHUB_OUTPUT"
+          echo "short_sha=$short_sha"       >> "$GITHUB_OUTPUT"
+          echo "tag=v$version-$short_sha"   >> "$GITHUB_OUTPUT"
+      # Same job, later step: read it through the `steps` context.
+      - run: echo "Computed tag ${{ steps.info.outputs.tag }}"
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -72,3 +98,16 @@ jobs:
         with:
           node-version: 22
       - run: npm run lint
+
+  # Exercise 3 (consumer): `needs` makes this job wait for all three, and is
+  # also what gives it access to `needs.meta.outputs`. test and lint still run
+  # in parallel with meta; only this job waits.
+  report:
+    needs: [meta, test, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "version:   ${{ needs.meta.outputs.version }}"
+          echo "short_sha: ${{ needs.meta.outputs.short_sha }}"
+          echo "tag:       ${{ needs.meta.outputs.tag }}"
+          echo "results:   test=${{ needs.test.result }} lint=${{ needs.lint.result }}"
